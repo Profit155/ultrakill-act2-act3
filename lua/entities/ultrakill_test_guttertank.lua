@@ -178,6 +178,9 @@ if SERVER then
 
   function ENT:OnSpawn()
     BaseClass.OnSpawn( self )
+    self:CreatePortal( self:WorldSpaceCenter(), self:GetAngles(), 3, Vector( 210, 180, 260 ) )
+    self:ParticleEffectTimed( 2, "Ultrakill_Portal_Cerberus", { pos = self:WorldSpaceCenter(), ang = self:GetAngles() } )
+    UltrakillBase.SoundScript( "Ultrakill_Portal_Superheavy", self:GetPos() )
     self:SetTurning( true )
   end
 
@@ -316,7 +319,7 @@ if SERVER then
       and self:GetPos():Distance( enemy:GetPos() ) or ( 4 * UNIT )
     self.UKGT_LungeMax = math.Clamp( dist - 1.5 * UNIT, 1.5 * UNIT, 6 * UNIT )
     self:UKGT_PlayAction( "Punch", "Punch", ACTION.Punch.duration )
-    self:EmitSound( SOUND.PunchPrep, 85 )
+    UltrakillBase.SoundScript( "Ultrakill_GuttertankPunchPrep", self:GetPos() )
     -- canon unparryableFlash x5 in front of the swing check
     if self.CreateAlert then
       self:CreateAlert( self:WorldSpaceCenter() + self:GetForward() * ( 1.5 * UNIT ), 2, 2 )
@@ -426,15 +429,15 @@ if SERVER then
       dmg:SetAttacker( self )
       dmg:SetInflictor( self )
       dmg:SetDamagePosition( ent:WorldSpaceCenter() )
-      dmg:SetDamageForce( self:GetForward() * 2000 + Vector( 0, 0, 400 ) )
+      dmg:SetDamageForce( self:GetForward() * 2500 + Vector( 0, 0, 400 ) )
       ent:TakeDamageInfo( dmg )
 
       -- canon knockBackForce 50: heavy launch along the punch direction
       if IsValid( ent ) and ( ent:IsPlayer() or ent:IsNextBot() ) then
-        ent:SetVelocity( self:GetForward() * 1000 + Vector( 0, 0, 300 ) )
+        ent:SetVelocity( self:GetForward() * 2500 + Vector( 0, 0, 300 ) )
       end
 
-      self:EmitSound( SOUND.PunchHit, 90 )
+      UltrakillBase.SoundScript( "Ultrakill_GuttertankPunchHit", self:GetPos() )
     end
   end
 
@@ -454,7 +457,7 @@ if SERVER then
     if not self.UKGT_StaggerImpactDone and t >= cfg.fallImpact then
       -- canon FallImpact: clang, 0.1 self-damage, parryable until StopParryable
       self.UKGT_StaggerImpactDone = true
-      self:EmitSound( SOUND.FallImpact, 90 )
+      UltrakillBase.SoundScript( "Ultrakill_GuttertankFallImpact", self:GetPos() )
       util.ScreenShake( self:GetPos(), 6, 50, 0.4, 500 )
 
       self:SetHealth( math.max( self:Health() - 100, 1 ) ) -- canon 0.1 x1000
@@ -496,13 +499,13 @@ if SERVER then
     self.UKGT_RocketFired = false
     self.UKGT_RocketAim = nil
     self:UKGT_PlayAction( "Shoot", "Shoot", ACTION.Shoot.duration )
-    self:EmitSound( SOUND.RocketPrep, 85, 100, 0.66 )
+    UltrakillBase.SoundScript( "Ultrakill_GuttertankFire", self:GetPos() )
   end
 
   function ENT:UKGT_ProcessRocket( enemy )
+    self:FaceTowards( enemy:GetPos() )
     local t = self:UKGT_ActionTime()
     local cfg = ACTION.Shoot
-
     -- canon trackInAction: rotate onto the target at 360 deg/s the whole action
     self:UKGT_SetYawRate( 360 )
     if IsValid( enemy ) then self:FaceTowards( enemy:GetPos() ) end
@@ -603,7 +606,7 @@ if SERVER then
       rocket:SetVelocity( dir * speed )
     end
 
-    self:EmitSound( SOUND.RocketFire, 90 )
+    UltrakillBase.SoundScript( "Ultrakill_GuttertankRocketFirePrep", self:GetPos() )
     local fx = EffectData()
     fx:SetOrigin( muzzle )
     fx:SetNormal( dir )
@@ -635,7 +638,7 @@ if SERVER then
   function ENT:UKGT_StartMine()
     self.UKGT_MinePlaced = false
     self:UKGT_PlayAction( "Landmine", "Landmine", ACTION.Landmine.duration )
-    self:EmitSound( SOUND.MinePrep, 80, 100, 0.4 )
+    UltrakillBase.SoundScript( "Ultrakill_GuttertankMinePrep", self:GetPos() )
     -- canon: mineCooldown = Random(2,3)
     self.UKGT_MineCooldown = math.Rand( 2, 3 )
   end
@@ -812,7 +815,7 @@ if SERVER then
     self.UKGT_ParryWindowUntil = nil
     self:SetParryable( false )
     self:UKGT_StopLoops()
-    self:EmitSound( SOUND.Death, 90 )
+    UltrakillBase.SoundScript( "Ultrakill_GuttertankDeath", self:GetPos() )
     self:UKGT_PlayAction( "Death", "Death", ACTION.Death.duration )
 
     local doneAt = CurTime() + ACTION.Death.duration
